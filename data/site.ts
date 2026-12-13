@@ -14,7 +14,8 @@ export const site = {
     title: "NamiWorks｜小さなお店のホームページ制作・伊賀から全国対応",
     description:
       "伊賀市を中心に、お店のホームページを制作。スマホで見やすく月額費用0円。まずは無料でデモをお作りします。全国オンライン対応。",
-    ogImage: "/images/works/komorebi.jpg",
+    // SNS でシェアされたときの画像（public/og.png・1200×630）
+    ogImage: "/og.png",
   },
 
   line: {
