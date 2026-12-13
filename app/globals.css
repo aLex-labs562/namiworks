@@ -1,26 +1,311 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  NamiWorks のデザイントークン
+  DESIGN.md の構成（1色だけの行動色・ピル型ボタン・12px カード・72px の余白リズム・
+  太すぎない見出し）を、紺 × 生成り／白 のパレットに置き換えたもの。
+  行動色（LINE ボタン）は LINE の緑。ページ内でこの色を使うのは LINE ボタンだけ。
+*/
+@theme {
+  --color-navy: #13203d; /* メインの紺 */
+  --color-navy-deep: #0b1429; /* ヒーロー・フッターの濃い紺 */
+  --color-navy-soft: #1d2e55; /* 紺の上のカード */
+  --color-navy-line: #34477a; /* 紺の上の細い線 */
+  --color-cream: #f8f4ec; /* 生成り：セクションの背景 */
+  --color-paper: #ffffff;
+  --color-ink: #17203a; /* 本文（紺に寄せた墨色） */
+  --color-muted: #5a6378; /* 補足の文字 */
+  --color-hairline: #e7e1d4; /* 明るい背景の細い線 */
+  --color-ivory: #eef0f6; /* 紺の上の文字 */
+  --color-ash: #b9c0d3; /* 紺の上の補足文字 */
+  --color-sky: #8fb3ff; /* 紺の上の小さなアクセント（線・チェック・英語ラベル） */
+  --color-accent-blue: #4256c8; /* 明るい背景の英語ラベル（DESIGN.md の Cobalt を少し深く） */
+  --color-line: #06c755; /* 行動色：LINE */
+  --color-line-deep: #05a849;
+
+  --font-sans: var(--font-noto-sans), "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-serif: var(--font-noto-serif), "Hiragino Mincho ProN", "Yu Mincho", serif;
+
+  --radius-card: 12px;
+  --radius-pill: 40px;
+
+  --shadow-soft: 0 1px 2px rgb(19 32 61 / 0.04), 0 8px 24px -8px rgb(19 32 61 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(19 32 61 / 0.05), 0 20px 40px -12px rgb(19 32 61 / 0.22);
+
+  --animate-scroll: scroll var(--animation-duration, 40s) linear infinite
+    var(--animation-direction, forwards);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes scroll {
+  to {
+    transform: translate(calc(-50% - 0.5rem));
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* shadcn の変数（components/ui/button.tsx 用）も紺のパレットに合わせる */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #17203a;
+  --primary: #13203d;
+  --primary-foreground: #eef0f6;
+  --secondary: #f8f4ec;
+  --secondary-foreground: #13203d;
+  --muted-foreground: #5a6378;
+  --accent: #f8f4ec;
+  --accent-foreground: #13203d;
+  --destructive: #c0392b;
+  --border: #e7e1d4;
+  --input: #e7e1d4;
+  --ring: #5a7bd6;
+  --radius: 0.75rem;
+  --header-h: 64px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* 固定ヘッダーで見出しが隠れないように */
+    scroll-padding-top: calc(var(--header-h) + 16px);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-navy-deep font-sans text-ink antialiased;
+    font-size: 16px;
+    line-height: 1.85; /* 日本語は行間を広めに */
+    font-feature-settings: "palt" 0;
+  }
+
+  /* 日本語を文節で折り返す（「かかりませ／ん。」のような1文字だけの改行を防ぐ）。
+     対応していないブラウザでは通常の折り返しになる */
+  h1,
+  h2,
+  h3,
+  p,
+  li {
+    line-break: strict;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 767px) {
+    /* 下の固定 LINE ボタンの分だけ、ページの最後に余白を */
+    body {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+  }
+}
+
+/* ── スクロールでふわっと表示（JS が動くときだけ） ── */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+/* 2カラムでは、左の列は左から・右の列は右から（PC のみ。スマホは下から） */
+@media (min-width: 768px) {
+  html.js [data-reveal="left"] {
+    transform: translateX(-24px);
+  }
+  html.js [data-reveal="right"] {
+    transform: translateX(24px);
+  }
+}
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ヒーローのタイトル：JS があるときだけ最初は隠しておく */
+html.js .tge-word {
+  opacity: 0;
+  filter: blur(8px);
+}
+
+/* ── ヒーロー：ゆっくり動く紺のグラデーション ── */
+.hero-bg {
+  background:
+    radial-gradient(60% 50% at 20% 25%, rgb(52 86 170 / 0.55), transparent 70%),
+    radial-gradient(50% 45% at 85% 70%, rgb(36 64 140 / 0.5), transparent 70%),
+    radial-gradient(40% 40% at 60% 10%, rgb(95 130 210 / 0.22), transparent 70%),
+    linear-gradient(160deg, #0b1429 0%, #13203d 45%, #1a2c57 100%);
+  background-size:
+    180% 180%,
+    180% 180%,
+    200% 200%,
+    100% 100%;
+  animation: hero-drift 28s ease-in-out infinite alternate;
+}
+@keyframes hero-drift {
+  0% {
+    background-position:
+      0% 0%,
+      100% 100%,
+      50% 0%,
+      0 0;
+  }
+  50% {
+    background-position:
+      40% 30%,
+      60% 70%,
+      20% 40%,
+      0 0;
+  }
+  100% {
+    background-position:
+      80% 20%,
+      20% 80%,
+      80% 20%,
+      0 0;
+  }
+}
+
+/* ── ヒーロー：墨絵風の波（ゆっくり漂う） ── */
+.brush-wave {
+  will-change: transform;
+  animation: brush-drift-a 26s ease-in-out infinite alternate;
+}
+.brush-wave-b {
+  animation-name: brush-drift-b;
+  animation-duration: 22s;
+  animation-delay: -6s;
+}
+.brush-wave-c {
+  animation-name: brush-drift-c;
+  animation-duration: 30s;
+  animation-delay: -12s;
+}
+@keyframes brush-drift-a {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-36px, 8px, 0);
+  }
+  100% {
+    transform: translate3d(24px, -6px, 0);
+  }
+}
+@keyframes brush-drift-b {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(18px, -10px, 0) rotate(-1.5deg);
+  }
+  100% {
+    transform: translate3d(-10px, 6px, 0) rotate(1deg);
+  }
+}
+@keyframes brush-drift-c {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-20px, 12px, 0) rotate(1.5deg);
+  }
+  100% {
+    transform: translate3d(8px, -8px, 0) rotate(-1deg);
+  }
+}
+
+/* ── 料金：おすすめプランのやわらかい光 ── */
+.plan-glow {
+  animation: plan-glow 4.5s ease-in-out infinite;
+}
+@keyframes plan-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgb(143 179 255 / 0.25),
+      0 18px 40px -14px rgb(19 32 61 / 0.45),
+      0 0 28px -6px rgb(110 150 255 / 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(143 179 255 / 0.45),
+      0 22px 48px -14px rgb(19 32 61 / 0.5),
+      0 0 44px -4px rgb(110 150 255 / 0.42);
+  }
+}
+
+/* ── 制作の流れ：線が引かれる ── */
+.flow-line {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+@media (min-width: 768px) {
+  .flow-line {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+html:not(.js) .flow-line,
+.is-visible .flow-line {
+  transform: none;
+}
+
+/* ── 動きを減らす設定のとき ── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html.js .tge-word {
+    opacity: 1;
+    filter: none;
+  }
+  .hero-bg,
+  .brush-wave,
+  .plan-glow,
+  .animate-scroll {
+    animation: none !important;
+  }
+  .flow-line {
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
